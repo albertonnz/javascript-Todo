@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="id" data-bs-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Todo List — Light Pastel</title>
+
+  <!-- Bootstrap lokal -->
+  <link href="vendor/bootstrap-5.3.7/package/dist/css/bootstrap.min.css" rel="stylesheet">
+  <!-- Bootstrap Icons lokal -->
+  <link href="vendor/bootstrap-icons-1.13.1/font/bootstrap-icons.css" rel="stylesheet">
+
+  <style>
+    :root{
+      --bg: #f8fafc;              /* kanvas */
+      --panel: #ffffff;            /* kartu */
+      --muted: #64748b;            /* teks sekunder */
+      --text: #0f172a;             /* teks utama */
+      --primary: #6366f1;          /* indigo */
+      --primary-2:#4f46e5;
+      --border:#e2e8f0;
+      --success:#22c55e;
+      --danger:#ef4444;
+      --radius:16px;
+      --shadow: 0 12px 30px rgba(15, 23, 42, .10);
+    }
+
+    html,body{height:100%}
+    body{
+      margin:0;
+      color:var(--text);
+      background:
+        radial-gradient(900px 500px at -10% -10%, rgba(99,102,241,.12), transparent 60%),
+        radial-gradient(900px 450px at 100% 0%, rgba(14,165,233,.10), transparent 60%),
+        var(--bg);
+      font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Inter, "Helvetica Neue", Arial;
+    }
+
+    /* Header glassy */
+    .hero{
+      max-width:1100px;margin:0 auto;padding:32px 20px 0;
+    }
+    .hero-card{
+      background: linear-gradient(180deg, rgba(255,255,255,.7), rgba(255,255,255,.55));
+      backdrop-filter: blur(6px);
+      border:1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding:18px 22px;
+    }
+    .title{
+      display:flex;align-items:center;gap:12px;font-size:34px;font-weight:800;letter-spacing:.2px;
+    }
+    .title .icon{
+      width:42px;height:42px;border-radius:12px;display:grid;place-items:center;
+      background:linear-gradient(135deg, #eef2ff, #e0e7ff); color:#4f46e5; border:1px solid #c7d2fe;
+    }
+    .hero p{margin:6px 0 0;color:var(--muted)}
+
+    /* Main card */
+    .wrap{max-width:1100px;margin:18px auto 56px;padding:0 20px}
+    .card-main{
+      background:var(--panel);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);padding:18px;
+    }
+
+    /* Form row */
+    .add-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+    .form-control{
+      background:#fff;border:1px solid var(--border);color:var(--text);
+      padding:12px 14px;border-radius:12px;
+    }
+    .form-control:focus{border-color:var(--primary);box-shadow:0 0 0 .25rem rgba(99,102,241,.20)}
+    .btn-primary{background:linear-gradient(135deg, var(--primary), var(--primary-2));border:none;border-radius:12px}
+    .btn-primary:hover{filter:brightness(1.05); transform: translateY(-1px)}
+
+    /* Toolbar */
+    .toolbar{display:flex;gap:12px;align-items:center;margin-top:12px;flex-wrap:wrap}
+    .btn-pill{
+      border:1px solid var(--border);color:var(--muted);background:#fff;border-radius:999px;padding:8px 14px;font-weight:600
+    }
+    .btn-pill.active{color:#1e293b;background:#eef2ff;border-color:#c7d2fe}
+    .search{margin-left:auto;min-width:280px;max-width:520px;flex:1;display:flex;gap:8px;align-items:center;background:#fff;border:1px solid var(--border);border-radius:12px;padding:6px 10px}
+    .search input{flex:1;background:transparent;border:none;color:var(--text);outline:none}
+
+    /* Stats bars */
+    .stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-top:12px}
+    @media (max-width:700px){ .stats{grid-template-columns:1fr} }
+    .stat{
+      border:1px solid var(--border);border-radius:12px;background:#fff;padding:10px 12px
+    }
+    .stat .label{color:var(--muted);font-size:13px}
+    .progress{height:8px;border-radius:999px;background:#f1f5f9}
+
+    /* List */
+    .todo-list{list-style:none;margin:16px 0 0 0;padding:0;display:flex;flex-direction:column;gap:10px}
+    .item{
+      display:flex;align-items:center;gap:12px;background:#fff;border:1px solid var(--border);
+      border-radius:12px;padding:12px;transition:border-color .15s, transform .05s
+    }
+    .item:hover{border-color:#cbd5e1}
+    .drag{cursor:grab;color:#94a3b8;font-size:18px}
+    .form-check-input{width:18px;height:18px;border-radius:6px}
+    .form-check-input:checked{background:var(--success);border-color:var(--success)}
+    .title-cell{flex:1}
+    .title-cell.done{opacity:.7;text-decoration:line-through}
+    .actions .btn{border-color:var(--border)}
+    .actions .btn:hover{border-color:#c7d2fe;color:#4f46e5}
+
+    /* Empty */
+    .empty{display:grid;place-items:center;color:var(--muted);padding:28px 0}
+    .empty .emoji{font-size:34px;margin-bottom:6px}
+
+    /* Modal & Toast polish */
+    .modal-content{background:#fff;border:1px solid var(--border);box-shadow: var(--shadow)}
+    .modal-title{color:#111}
+    .modal-body{color:#334155}
+    .modal-body strong{color:#111}
+    .toast{box-shadow: var(--shadow)}
+  </style>
+</head>
+<body>
+
+  <!-- Header -->
+  <header class="hero">
+  <div class="hero-card">
+    <div class="title">
+      <div class="icon"><i class="bi bi-clipboard2-check"></i></div>
+      Daftar Tugas
+    </div>
+    <p>Catat pekerjaan harianmu di sini biar lebih rapi dan teratur!</p>
+  </div>
+</header>
+
+
+  <!-- Main -->
+  <main class="wrap">
+    <section class="card-main">
+      <!-- Add -->
+      <form id="todoForm" class="add-row" autocomplete="off">
+        <input id="todoInput" class="form-control flex-grow-1" placeholder="Tulis judul todo kamu di sini..." />
+        <button class="btn btn-primary d-inline-flex align-items-center px-3">
+          <i class="bi bi-plus-lg me-1"></i> Tambah
+        </button>
+      </form>
+      <p id="errorText" class="text-danger small mt-2 mb-0" hidden></p>
+
+      <!-- Toolbar -->
+      <div class="toolbar">
+        <div class="btn-group" role="tablist" aria-label="Filter">
+          <button class="btn btn-pill active" data-filter="all">Semua</button>
+          <button class="btn btn-pill" data-filter="completed">Selesai</button>
+          <button class="btn btn-pill" data-filter="incomplete">Belum selesai</button>
+        </div>
+
+        <div class="search" role="search">
+          <i class="bi bi-search text-secondary"></i>
+          <input id="searchInput" placeholder="Cari todo..." />
+          <button id="clearSearch" class="btn btn-sm btn-outline-secondary rounded-3" type="button">
+            <i class="bi bi-x-lg"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Stats -->
+      <div class="stats">
+        <div class="stat">
+          <div class="d-flex justify-content-between">
+            <span class="label">Total</span>
+            <strong id="statTotal">0</strong>
+          </div>
+          <div class="progress mt-2"><div id="barTotal" class="progress-bar bg-primary" style="width:0%"></div></div>
+        </div>
+        <div class="stat">
+          <div class="d-flex justify-content-between">
+            <span class="label">Selesai</span>
+            <strong id="statDone">0</strong>
+          </div>
+          <div class="progress mt-2"><div id="barDone" class="progress-bar bg-success" style="width:0%"></div></div>
+        </div>
+        <div class="stat">
+          <div class="d-flex justify-content-between">
+            <span class="label">Belum</span>
+            <strong id="statTodo">0</strong>
+          </div>
+          <div class="progress mt-2"><div id="barTodo" class="progress-bar bg-warning" style="width:0%"></div></div>
+        </div>
+      </div>
+
+      <!-- List -->
+      <ul id="todoList" class="todo-list" aria-live="polite"></ul>
+
+      <!-- Empty -->
+      <div id="emptyState" class="empty" hidden>
+        <div class="emoji">📝</div>
+        <div>Belum ada item. Tambahkan tugas pertamamu!</div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="text-center text-secondary pb-5">
+    <small>Bootstrap lokal • Icons lokal • Drag & Drop • Toast & Modal</small>
+  </footer>
+
+  <!-- Toast -->
+  <div id="toastWrap" class="toast-container position-fixed top-0 end-0 p-3" style="z-index:1100"></div>
+
+  
+
+  <!-- JS -->
+  <script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.0/Sortable.min.js"></script>
+  <script src="vendor/bootstrap-5.3.7/package/dist/js/bootstrap.bundle.min.js"></script>
+
+  <script>
+    /* ===== State & elements ===== */
+    let todos = JSON.parse(localStorage.getItem('todos')||'[]');
+    let currentFilter = 'all';
+    let searchQuery = '';
+    const STORAGE_KEY='todos';
+
+    const $ = s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+    const elList = $('#todoList'), elEmpty=$('#emptyState');
+    const elForm=$('#todoForm'), elInput=$('#todoInput'), elErr=$('#errorText');
+    const elSearch=$('#searchInput'), elClear=$('#clearSearch');
+    const statTotal=$('#statTotal'), statDone=$('#statDone'), statTodo=$('#statTodo');
+    const barTotal=$('#barTotal'), barDone=$('#barDone'), barTodo=$('#barTodo');
+
+    let pendingDeleteId=null; const delTitleEl=$('#delTitle'); const confirmDeleteBtn=$('#confirmDeleteBtn');
+    const toastWrap=$('#toastWrap');
+
+    /* ===== Utils ===== */
+    const uid = () => Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+    const normalize = s => (s||'').trim().toLowerCase();
+    const save = () => localStorage.setItem(STORAGE_KEY, JSON.stringify(todos));
+    const isDup = (title, ignoreId=null) => todos.some(t=>normalize(t.title)===normalize(title)&&t.id!==ignoreId);
+
+    function showToast(msg, variant='primary'){
+      const el=document.createElement('div');
+      el.className=toast align-items-center text-bg-${variant} border-0;
+      el.role='status';
+      el.innerHTML=`<div class="d-flex">
+        <div class="toast-body">${msg}</div>
+        <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>
+      </div>`;
+      toastWrap.appendChild(el);
+      const t=new bootstrap.Toast(el,{delay:2600,autohide:true}); t.show();
+      el.addEventListener('hidden.bs.toast',()=>el.remove(),{once:true});
+    }
+
+    const filtered = () => {
+      let out = todos;
+      if(currentFilter==='completed') out=out.filter(t=>t.done);
+      if(currentFilter==='incomplete') out=out.filter(t=>!t.done);
+      if(searchQuery) out=out.filter(t=>normalize(t.title).includes(normalize(searchQuery)));
+      return out;
+    };
+
+    function updateStats(){
+      const total=todos.length, done=todos.filter(t=>t.done).length, todo=Math.max(total-done,0);
+      statTotal.textContent=total; statDone.textContent=done; statTodo.textContent=todo;
+      const pct = x => total? Math.round(x/total*100):0;
+      barTotal.style.width = (total?100:0)+'%';
+      barDone.style.width = pct(done)+'%';
+      barTodo.style.width = pct(todo)+'%';
+    }
+
+    /* ===== Render ===== */
+    function render(){
+      elList.innerHTML='';
+      const list=filtered();
+      elEmpty.hidden=list.length!==0;
+
+      for(const t of list){
+        const li=document.createElement('li');
+        li.className='item'; li.dataset.id=t.id;
+        li.innerHTML=`
+          <span class="drag bi bi-grip-vertical"></span>
+          <input class="form-check-input" type="checkbox" ${t.done?'checked':''} aria-label="Selesai">
+          <div class="title-cell ${t.done?'done':''}"></div>
+          <div class="actions d-flex gap-2">
+            <button class="btn btn-sm btn-outline-warning rounded-3" title="Edit"><i class="bi bi-pencil"></i></button>
+            <button class="btn btn-sm btn-outline-danger rounded-3" title="Hapus"><i class="bi bi-trash"></i></button>
+          </div>`;
+        li.querySelector('.title-cell').textContent=t.title;
+
+        // toggle
+        li.querySelector('.form-check-input').addEventListener('change',e=>{
+          t.done=e.target.checked; save(); render();
+        });
+
+        // edit
+        li.querySelector('.btn-outline-warning').addEventListener('click',()=>{
+          const v=prompt('Edit todo:', t.title);
+          if(v && v.trim()){
+            if(isDup(v.trim(), t.id)){ alert('Judul todo sudah ada.'); return; }
+            t.title=v.trim(); save(); render(); showToast('Todo diedit','warning');
+          }
+        });
+
+        // delete
+        li.querySelector('.btn-outline-danger').addEventListener('click',()=>{
+          pendingDeleteId=t.id; delTitleEl.textContent=t.title;
+          bootstrap.Modal.getOrCreateInstance(document.getElementById('deleteModal')).show();
+        });
+
+        elList.appendChild(li);
+      }
+      updateStats();
+    }
+
+    /* ===== Init & handlers ===== */
+    document.addEventListener('DOMContentLoaded', ()=>{
+      render();
+
+      // add
+      elForm.addEventListener('submit',e=>{
+        e.preventDefault(); elErr.hidden=true; elErr.textContent='';
+        const v=normalize(elInput.value);
+        if(!v){ elErr.textContent='Todo tidak boleh kosong.'; elErr.hidden=false; return; }
+        if(isDup(v)){ elErr.textContent='Judul todo sudah ada.'; elErr.hidden=false; return; }
+        todos.unshift({id:uid(), title: elInput.value.trim(), done:false});
+        elInput.value=''; save(); render(); showToast('Item ditambahkan','success');
+      });
+
+      // filter pills
+      $$('.btn-pill').forEach(btn=>{
+        btn.addEventListener('click',()=>{
+          $$('.btn-pill').forEach(b=>b.classList.remove('active'));
+          btn.classList.add('active');
+          currentFilter=btn.dataset.filter; render();
+        });
+      });
+
+      // search
+      elSearch.addEventListener('input',()=>{ searchQuery=elSearch.value; render(); });
+      elClear.addEventListener('click',()=>{ elSearch.value=''; searchQuery=''; render(); });
+
+      // confirm delete
+      $('#confirmDeleteBtn').addEventListener('click',()=>{
+        if(!pendingDeleteId) return;
+        const idx=todos.findIndex(x=>x.id===pendingDeleteId);
+        if(idx>-1){ const r=todos[idx].title; todos.splice(idx,1); save(); render(); showToast(Item dihapus: ${r},'danger'); }
+        pendingDeleteId=null;
+        const m=bootstrap.Modal.getInstance(document.getElementById('deleteModal')); m && m.hide();
+      });
+
+      // sortable
+      new Sortable(elList,{
+        animation:150, handle:'.drag',
+        onEnd:()=>{
+          const order=[...elList.children].map(li=>li.dataset.id);
+          todos.sort((a,b)=>order.indexOf(a.id)-order.indexOf(b.id));
+          save();
+        }
+      });
+    });
+  </script>
+</body>
+</html>
